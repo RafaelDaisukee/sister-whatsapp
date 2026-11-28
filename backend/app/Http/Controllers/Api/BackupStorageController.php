@@ -211,9 +211,11 @@ class BackupStorageController extends Controller
 
     private function generateFileName(string $dir, \Illuminate\Support\Carbon $carbon): string
     {
-        $name = 'backup_' . $carbon->format('Ymd_His') . '.json';
+        $displayTz = (string) config('services.backup.display_timezone', 'Asia/Jakarta');
+        $localized = $carbon->copy()->setTimezone($displayTz);
+        $name      = 'backup_' . $localized->format('Ymd_His') . '.json';
         if ($dir !== '' && File::exists($dir . DIRECTORY_SEPARATOR . $name)) {
-            $name = 'backup_' . $carbon->format('Ymd_His') . '_' . substr((string) microtime(true), -4) . '.json';
+            $name = 'backup_' . $localized->format('Ymd_His') . '_' . substr((string) microtime(true), -4) . '.json';
         }
 
         return $name;

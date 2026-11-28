@@ -19,7 +19,7 @@ class CloudTime
             default => DB::selectOne('SELECT NOW() AS cloud_time'),
         };
 
-        return Carbon::parse($row->cloud_time);
+        return Carbon::parse($row->cloud_time, 'UTC')->utc();
     }
 
     /**
