@@ -2,8 +2,22 @@ import axios from 'axios'
 
 const TOKEN_STORAGE_KEY = 'conduitmsg_token'
 
+function resolveApiBaseUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '')
+  if (!trimmed) {
+    return 'http://127.0.0.1:8000/api'
+  }
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : /^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(trimmed)
+      ? `http://${trimmed}`
+      : `https://${trimmed}`
+
+  return withProtocol.endsWith('/api') ? withProtocol : `${withProtocol}/api`
+}
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api',
+  baseURL: resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL),
   headers: {
     Accept: 'application/json',
     'Content-Type': 'application/json',
